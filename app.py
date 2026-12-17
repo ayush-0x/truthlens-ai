@@ -93,6 +93,7 @@ with upload_col:
     uploaded_photo = st.file_uploader("Upload a news image", type=["png", "jpg", "jpeg", "webp"], key="news_image")
 
 image_input = camera_photo or uploaded_photo
+
 if image_input is not None:
     image_bytes = image_input.getvalue()
     image_hash = __import__("hashlib").sha256(image_bytes).hexdigest()
