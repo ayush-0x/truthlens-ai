@@ -85,14 +85,9 @@ with st.expander("How this works", expanded=False):
     st.write("TruthLens learns writing patterns from an older dataset (mostly 2016–2017 US political news). It does not check live sources, know whether an event happened, or establish whether a claim is true. Current news and topics outside that dataset may be misclassified. Treat the result only as a rough text-pattern match.")
 
 st.subheader("Check a headline or article")
-st.markdown('<p class="hint">Paste text, upload a news image, or take a photo. Review extracted text before analyzing. Text and images are not saved by this app.</p>', unsafe_allow_html=True)
-photo_col, upload_col = st.columns(2)
-with photo_col:
-    camera_photo = st.camera_input("Take a photo", key="news_camera")
-with upload_col:
-    uploaded_photo = st.file_uploader("Upload a news image", type=["png", "jpg", "jpeg", "webp"], key="news_image")
-
-image_input = camera_photo or uploaded_photo
+st.markdown('<p class="hint">Paste text or upload a news image. Review extracted text before analyzing. Text and images are not saved by this app.</p>', unsafe_allow_html=True)
+uploaded_photo = st.file_uploader("Upload a news image", type=["png", "jpg", "jpeg", "webp"], key="news_image")
+image_input = uploaded_photo
 
 if image_input is not None:
     image_bytes = image_input.getvalue()
