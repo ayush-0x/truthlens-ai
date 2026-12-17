@@ -123,34 +123,44 @@ analyze = st.button("🔎  Analyze text", type="primary", use_container_width=Tr
 if analyze:
     if len(news.strip()) < 30:
         st.warning("Add at least 30 characters so the model has enough text to assess.")
-    elif looks_like_sports_news(news):
-        st.warning("Sports news is outside this model’s reliable coverage. It was trained mostly on older political news, so its FAKE/REAL prediction could be misleading. Verify the result with trusted sports news sources instead.")
     else:
         try:
             model = load_artifacts()
-            values = model.predict([news])[0]
-            classes = list(model.classes_)
+            prediction = model.predict([news])[0]
             probabilities = model.predict_proba([news])[0]
             confidence = float(max(probabilities))
-            scores = {int(class_label): float(score) for class_label, score in zip(classes, probabilities)}
-            label = "REAL" if values == 1 else "FAKE" if values == 0 else str(values).upper()
+            scores = {int(class_label): float(score) for class_label, score in zip(model.classes_, probabilities)}
+            label = "REAL" if prediction == 1 else "FAKE"
             st.divider()
-            tone = "#16845b" if label == "REAL" else "#c34b52"
-            symbol = "✓" if label == "REAL" else "!"
-            st.markdown(f"""
-            <div class="result-card" style="border-top:5px solid {tone}">
-              <div class="result-eyebrow">TruthLens model assessment</div>
-              <div class="result-title"><span style="color:{tone}">{symbol}</span> {label}</div>
-              <p class="result-copy">The model’s text-pattern classification</p>
-              <div class="score-label"><span>FAKE score</span><strong>{scores.get(0, 0):.1%}</strong></div>
-              <div class="score-track"><div class="score-fill" style="width:{scores.get(0, 0)*100:.2f}%;background:#c34b52"></div></div>
-              <div class="score-label"><span>REAL score</span><strong>{scores.get(1, 0):.1%}</strong></div>
-              <div class="score-track"><div class="score-fill" style="width:{scores.get(1, 0)*100:.2f}%;background:#16845b"></div></div>
-              <div class="check-card"><strong>Before sharing</strong><br>Check the original source, publication date, and independent coverage. These scores are model estimates, not proof of truth.</div>
-            </div>
-            """, unsafe_allow_html=True)
-        except Exception as exc:
-            st.error("The model files could not be loaded. Make sure both .pkl files are included next to app.py.")
+            if looks_like_sports_news(news) or confidence < 0.52:
+                reason = "Sports news is outside this model’s reliable coverage." if looks_like_sports_news(news) else f"The model score is below the 52% display threshold ({confidence:.0%})."
+                st.markdown(f"""
+                <div class="result-card" style="border-top:5px solid #22d3ee">
+                  <div class="result-eyebrow">TruthLens check</div>
+                  <div class="result-title"><span style="color:#22d3ee">◉</span> Not verified</div>
+                  <p class="result-copy">{reason} Check the claim using independent, reliable sources.</p>
+                  <div class="check-card"><strong>How to check it</strong><br>
+                  Find the original source and publication date. Look for independent confirmation; for sports, check the official league or team.
+                  </div>
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                tone = "#16845b" if label == "REAL" else "#c34b52"
+                symbol = "✓" if label == "REAL" else "!"
+                st.markdown(f"""
+                <div class="result-card" style="border-top:5px solid {tone}">
+                  <div class="result-eyebrow">High model score · not a fact-check</div>
+                  <div class="result-title"><span style="color:{tone}">{symbol}</span> Model leans {label}</div>
+                  <p class="result-copy">Text-pattern estimate: {confidence:.0%}. A high score can still be wrong.</p>
+                  <div class="score-label"><span>FAKE score</span><strong>{scores.get(0, 0):.1%}</strong></div>
+                  <div class="score-track"><div class="score-fill" style="width:{scores.get(0, 0)*100:.2f}%;background:#c34b52"></div></div>
+                  <div class="score-label"><span>REAL score</span><strong>{scores.get(1, 0):.1%}</strong></div>
+                  <div class="score-track"><div class="score-fill" style="width:{scores.get(1, 0)*100:.2f}%;background:#16845b"></div></div>
+                  <div class="check-card"><strong>Verify before sharing</strong><br>Check the original source, date, and independent coverage. These scores are not proof that the story is true.</div>
+                </div>
+                """, unsafe_allow_html=True)
+        except Exception:
+            st.error("The model could not analyze this text. Check that the model file is available.")
 
 st.divider()
 st.caption("TruthLens AI · Experimental educational project · Built with Python, scikit-learn and Streamlit")
