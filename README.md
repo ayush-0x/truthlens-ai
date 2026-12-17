@@ -14,7 +14,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Keep `fake_news_model.pkl` beside `app.py`. The model pipeline includes its text vectorizer.
+Keep `fake_news_model.pkl` beside `app.py`. The model pipeline includes its text vectorizer. Image text reading uses Tesseract OCR; Streamlit Community Cloud installs it from `packages.txt`. For local use, install the Tesseract OCR application on your computer as well as the Python packages.
 
 ## Publish with Streamlit Community Cloud
 
