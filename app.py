@@ -52,6 +52,14 @@ p, label, button { font-family: 'DM Sans', sans-serif; }
 .hint { color:#718096; font-size:.9rem; }
 [data-testid="stTextArea"] textarea { border-radius:14px; background:#fff; }
 div.stButton > button { border-radius:12px; min-height:3.1rem; font-weight:700; }
+.result-card { background:#fff; border:1px solid #e1e8f2; border-radius:20px; padding:1.5rem; box-shadow:0 12px 34px rgba(28,55,94,.08); margin:.6rem 0 1.2rem; }
+.result-eyebrow { color:#718096; font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.result-title { color:#173b70; font:800 2rem Manrope,sans-serif; margin:.35rem 0 .25rem; }
+.result-copy { color:#657894; margin:0; }
+.score-label { display:flex; justify-content:space-between; color:#40536d; font-size:.92rem; margin:.85rem 0 .35rem; }
+.score-track { background:#edf1f7; height:9px; border-radius:99px; overflow:hidden; }
+.score-fill { height:100%; border-radius:99px; }
+.check-card { background:#edf5ff; border-radius:14px; padding:1rem 1.1rem; color:#27466f; margin-top:1rem; }
 </style>
 <div class="hero"><h1>🔎 TruthLens AI</h1><p>A thoughtful first check for the news you encounter.</p></div>
 """, unsafe_allow_html=True)
@@ -74,21 +82,23 @@ if analyze:
             classes = list(model.classes_)
             probabilities = model.predict_proba([news])[0]
             confidence = float(max(probabilities))
-            # Pipeline classes follow the same order as predict_proba outputs.
-            classes.index(values)
+            scores = {int(class_label): float(score) for class_label, score in zip(classes, probabilities)}
             label = "REAL" if values == 1 else "FAKE" if values == 0 else str(values).upper()
             st.divider()
-            st.subheader("Model assessment")
-            if label == "REAL":
-                st.success("The model classified this text as **REAL**.")
-            elif label == "FAKE":
-                st.error("The model classified this text as **FAKE**.")
-            else:
-                st.info(f"The model classified this text as **{label}**.")
-            st.metric("Model confidence", f"{confidence:.0%}")
-            st.progress(confidence)
-            st.caption("Confidence describes the model’s score for its predicted class. It is not proof that the story is true.")
-            st.info("Before sharing, look for the original source, check the date and context, and compare coverage from independent, reliable outlets.")
+            tone = "#16845b" if label == "REAL" else "#c34b52"
+            symbol = "✓" if label == "REAL" else "!"
+            st.markdown(f"""
+            <div class="result-card" style="border-top:5px solid {tone}">
+              <div class="result-eyebrow">TruthLens model assessment</div>
+              <div class="result-title"><span style="color:{tone}">{symbol}</span> {label}</div>
+              <p class="result-copy">The model’s text-pattern classification</p>
+              <div class="score-label"><span>FAKE score</span><strong>{scores.get(0, 0):.1%}</strong></div>
+              <div class="score-track"><div class="score-fill" style="width:{scores.get(0, 0)*100:.2f}%;background:#c34b52"></div></div>
+              <div class="score-label"><span>REAL score</span><strong>{scores.get(1, 0):.1%}</strong></div>
+              <div class="score-track"><div class="score-fill" style="width:{scores.get(1, 0)*100:.2f}%;background:#16845b"></div></div>
+              <div class="check-card"><strong>Before sharing</strong><br>Check the original source, publication date, and independent coverage. These scores are model estimates, not proof of truth.</div>
+            </div>
+            """, unsafe_allow_html=True)
         except Exception as exc:
             st.error("The model files could not be loaded. Make sure both .pkl files are included next to app.py.")
 
