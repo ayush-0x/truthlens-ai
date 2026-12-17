@@ -1,5 +1,6 @@
 from pathlib import Path
 from io import BytesIO
+import re
 
 import joblib
 import pytesseract
@@ -50,6 +51,18 @@ def read_image_text(image_bytes):
     image = Image.open(BytesIO(image_bytes))
     image.thumbnail((2400, 2400))
     return pytesseract.image_to_string(image).strip()
+
+
+def looks_like_sports_news(text):
+    sports_terms = re.compile(
+        r"\b(cricket|odi|t20|test match|football|soccer|basketball|baseball|"
+        r"tennis|hockey|rugby|world cup|premier league|ipl|nba|nfl|mlb|"
+        r"wicket|innings|wickets|runs|goal|goals|tournament|match|fixture|"
+        r"scorecard|championship|playoffs|olympics|athlete|coach|striker|bowler|"
+        r"batsman|batter|bowlers|innings|hat-trick|hat trick)\b",
+        re.IGNORECASE,
+    )
+    return bool(sports_terms.search(text))
 
 
 st.markdown("""
@@ -110,6 +123,8 @@ analyze = st.button("🔎  Analyze text", type="primary", use_container_width=Tr
 if analyze:
     if len(news.strip()) < 30:
         st.warning("Add at least 30 characters so the model has enough text to assess.")
+    elif looks_like_sports_news(news):
+        st.warning("Sports news is outside this model’s reliable coverage. It was trained mostly on older political news, so its FAKE/REAL prediction could be misleading. Verify the result with trusted sports news sources instead.")
     else:
         try:
             model = load_artifacts()
