@@ -15,8 +15,12 @@ if not st.session_state.entered_app:
     st.markdown("""
     <style>
     .welcome { text-align:center; padding: 14vh 1rem 4rem; }
-    .welcome h1 { color:#173b70; font-size:clamp(2.8rem, 8vw, 5rem); margin:0; letter-spacing:-.05em; }
-    .welcome p { color:#657894; font-size:1.2rem; max-width:620px; margin:1rem auto 2rem; line-height:1.7; }
+    .stApp { background:radial-gradient(ellipse at 50% 10%, #123a5a 0%, #081426 58%, #050b16 100%); color:#e6f6ff; }
+    [data-testid="stHeader"] { background:transparent; }
+    .welcome h1 { color:#e8f8ff; font-size:clamp(2.8rem, 8vw, 5rem); margin:0; letter-spacing:-.05em; text-shadow:0 0 34px rgba(34,211,238,.22); }
+    .welcome p { color:#a7c6d8; font-size:1.2rem; max-width:620px; margin:1rem auto 2rem; line-height:1.7; }
+    .stCaption { color:#91aabd; }
+    div.stButton > button[kind="primary"] { background:linear-gradient(100deg,#06b6d4,#22d3ee); color:#062033; border:0; }
     </style>
     <div class="welcome">
       <h1>🔎 TruthLens AI</h1>
@@ -41,25 +45,28 @@ def load_artifacts():
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-.stApp { background: #f5f7fb; color: #182b49; }
-[data-testid="stHeader"] { background: rgba(245,247,251,.9); }
+.stApp { background:radial-gradient(ellipse at 50% 0%, #123a5a 0%, #081426 58%, #050b16 100%); color:#e6f6ff; }
+[data-testid="stHeader"] { background:rgba(5,11,22,.78); }
+[data-testid="stToolbar"] { color:#d8f4ff; }
 .block-container { max-width: 900px; padding-top: 2.5rem; }
-h1,h2,h3 { font-family: Manrope, sans-serif; color: #173b70; }
-p, label, button { font-family: 'DM Sans', sans-serif; }
+h1,h2,h3 { font-family: Manrope, sans-serif; color:#e6f6ff; }
+p, label, button { font-family: 'DM Sans', sans-serif; color:inherit; }
 .hero { text-align:center; padding: 1.2rem 0 1.8rem; }
-.hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); margin:0; letter-spacing:-.05em; }
-.hero p { color:#657894; font-size:1.12rem; margin:.5rem 0 0; }
-.hint { color:#718096; font-size:.9rem; }
-[data-testid="stTextArea"] textarea { border-radius:14px; background:#fff; }
+.hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); margin:0; letter-spacing:-.05em; color:#ecfbff; text-shadow:0 0 32px rgba(34,211,238,.2); }
+.hero p { color:#9ab8cb; font-size:1.12rem; margin:.5rem 0 0; }
+.hint { color:#9ab8cb; font-size:.9rem; }
+[data-testid="stTextArea"] textarea { border-radius:14px; background:#0d1c30; color:#e6f6ff; border:1px solid #24445c; }
+[data-testid="stTextArea"] textarea::placeholder { color:#7892a8; }
 div.stButton > button { border-radius:12px; min-height:3.1rem; font-weight:700; }
-.result-card { background:#fff; border:1px solid #e1e8f2; border-radius:20px; padding:1.5rem; box-shadow:0 12px 34px rgba(28,55,94,.08); margin:.6rem 0 1.2rem; }
-.result-eyebrow { color:#718096; font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-.result-title { color:#173b70; font:800 2rem Manrope,sans-serif; margin:.35rem 0 .25rem; }
-.result-copy { color:#657894; margin:0; }
-.score-label { display:flex; justify-content:space-between; color:#40536d; font-size:.92rem; margin:.85rem 0 .35rem; }
-.score-track { background:#edf1f7; height:9px; border-radius:99px; overflow:hidden; }
+div.stButton > button[kind="primary"] { background:linear-gradient(100deg,#06b6d4,#22d3ee); color:#062033; border:0; }
+.result-card { background:linear-gradient(145deg,#0e2035,#0a1728); border:1px solid #24445c; border-radius:20px; padding:1.5rem; box-shadow:0 16px 40px rgba(0,0,0,.25); margin:.6rem 0 1.2rem; }
+.result-eyebrow { color:#8ba8bc; font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.result-title { color:#e6f6ff; font:800 2rem Manrope,sans-serif; margin:.35rem 0 .25rem; }
+.result-copy { color:#a1bacb; margin:0; }
+.score-label { display:flex; justify-content:space-between; color:#c6d8e5; font-size:.92rem; margin:.85rem 0 .35rem; }
+.score-track { background:#1b3045; height:9px; border-radius:99px; overflow:hidden; }
 .score-fill { height:100%; border-radius:99px; }
-.check-card { background:#edf5ff; border-radius:14px; padding:1rem 1.1rem; color:#27466f; margin-top:1rem; }
+.check-card { background:#0d3042; border:1px solid #15546b; border-radius:14px; padding:1rem 1.1rem; color:#c7f4ff; margin-top:1rem; }
 </style>
 <div class="hero"><h1>🔎 TruthLens AI</h1><p>A thoughtful first check for the news you encounter.</p></div>
 """, unsafe_allow_html=True)
