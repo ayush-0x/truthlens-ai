@@ -90,6 +90,8 @@ div.stButton > button[kind="primary"] { background:linear-gradient(100deg,#06b6d
 .score-track { background:#1b3045; height:9px; border-radius:99px; overflow:hidden; }
 .score-fill { height:100%; border-radius:99px; }
 .check-card { background:#0d3042; border:1px solid #15546b; border-radius:14px; padding:1rem 1.1rem; color:#c7f4ff; margin-top:1rem; }
+.warning-card { background:#3a1721; border:1px solid #e05262; border-left:5px solid #ff596a; border-radius:14px; padding:1rem 1.1rem; color:#ffe7ea; margin-top:1rem; }
+.warning-card strong { color:#ff7885; }
 </style>
 <div class="hero"><h1>🔎 TruthLens AI</h1><p>A thoughtful first check for the news you encounter.</p></div>
 """, unsafe_allow_html=True)
@@ -149,14 +151,14 @@ if analyze:
                 symbol = "✓" if label == "REAL" else "!"
                 st.markdown(f"""
                 <div class="result-card" style="border-top:5px solid {tone}">
-                  <div class="result-eyebrow">High model score · not a fact-check</div>
-                  <div class="result-title"><span style="color:{tone}">{symbol}</span> Model leans {label}</div>
-                  <p class="result-copy">Text-pattern estimate: {confidence:.0%}. A high score can still be wrong.</p>
+                  <div class="result-eyebrow">TruthLens result</div>
+                  <div class="result-title"><span style="color:{tone}">{symbol}</span> {label}</div>
+                  <p class="result-copy">Model estimate: {confidence:.0%}. This result can still be wrong.</p>
                   <div class="score-label"><span>FAKE score</span><strong>{scores.get(0, 0):.1%}</strong></div>
                   <div class="score-track"><div class="score-fill" style="width:{scores.get(0, 0)*100:.2f}%;background:#c34b52"></div></div>
                   <div class="score-label"><span>REAL score</span><strong>{scores.get(1, 0):.1%}</strong></div>
                   <div class="score-track"><div class="score-fill" style="width:{scores.get(1, 0)*100:.2f}%;background:#16845b"></div></div>
-                  <div class="check-card"><strong>Verify before sharing</strong><br>Check the original source, date, and independent coverage. These scores are not proof that the story is true.</div>
+                  <div class="warning-card"><strong>Verify before sharing</strong><br>Check the original source, date, and independent coverage. These scores are not proof that the story is true.</div>
                 </div>
                 """, unsafe_allow_html=True)
         except Exception:
