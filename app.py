@@ -8,6 +8,29 @@ ROOT = Path(__file__).resolve().parent
 
 st.set_page_config(page_title="TruthLens AI", page_icon="🔎", layout="centered")
 
+if "entered_app" not in st.session_state:
+    st.session_state.entered_app = False
+
+if not st.session_state.entered_app:
+    st.markdown("""
+    <style>
+    .welcome { text-align:center; padding: 14vh 1rem 4rem; }
+    .welcome h1 { color:#173b70; font-size:clamp(2.8rem, 8vw, 5rem); margin:0; letter-spacing:-.05em; }
+    .welcome p { color:#657894; font-size:1.2rem; max-width:620px; margin:1rem auto 2rem; line-height:1.7; }
+    </style>
+    <div class="welcome">
+      <h1>🔎 TruthLens AI</h1>
+      <p>Pause, check the claim, and explore the evidence before you share a story.</p>
+    </div>
+    """, unsafe_allow_html=True)
+    _, center, _ = st.columns([1, 1.4, 1])
+    with center:
+        if st.button("Get started", type="primary", use_container_width=True):
+            st.session_state.entered_app = True
+            st.rerun()
+    st.caption("An experimental news text classifier. Its predictions can be wrong.")
+    st.stop()
+
 
 @st.cache_resource
 def load_artifacts():
