@@ -66,8 +66,8 @@ def looks_like_sports_news(text):
 
 
 def mentions_news_after_training_period(text):
-    """Avoid REAL/FAKE labels when text names years beyond this model's data."""
-    post_training_year = re.compile(r"\b(?:2018|2019|20[2-9]\d)\b")
+    """Avoid REAL/FAKE labels for dates newer than the added dataset covers."""
+    post_training_year = re.compile(r"\b(?:202[2-9]|20[3-9]\d)\b")
     recent_context = re.compile(
         r"\b(?:today|yesterday|this morning|this week|this month|latest|breaking)\b",
         re.IGNORECASE,
@@ -107,7 +107,7 @@ div.stButton > button[kind="primary"] { background:linear-gradient(100deg,#06b6d
 """, unsafe_allow_html=True)
 
 with st.expander("How this works", expanded=False):
-    st.write("TruthLens learns writing patterns from an older dataset (mostly 2016–2017 US political news). Text that names a later year or uses recent-news wording is shown as Not verified. The app does not check live sources or establish whether a claim is true. Topics outside the dataset may still be misclassified. Treat any REAL or FAKE result only as a rough text-pattern match.")
+    st.write("TruthLens learns writing patterns from labeled news examples dated through 2021, including mostly US political news and a separate Indian news dataset. Text that names a year after 2021 or uses recent-news wording is shown as Not verified. Sports news is also shown as Not verified. The app does not check live sources or establish whether a claim is true. Topics outside the dataset may still be misclassified. Treat any REAL or FAKE result only as a rough text-pattern match.")
 
 st.subheader("Check a headline or article")
 st.markdown('<p class="hint">Paste text or upload a news image. Review extracted text before analyzing. Text and images are not saved by this app.</p>', unsafe_allow_html=True)
@@ -150,7 +150,7 @@ if analyze:
                 if sports_news:
                     reason = "Sports news is outside this model’s reliable coverage."
                 elif recent_news:
-                    reason = "This text refers to recent news outside the model’s 2016–2017 training period."
+                    reason = "This text appears to describe current or breaking news, which the model cannot verify."
                 else:
                     reason = f"The model score is below the 52% display threshold ({confidence:.0%})."
                 st.markdown(f"""
