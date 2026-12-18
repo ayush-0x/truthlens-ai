@@ -70,19 +70,31 @@ if not signed_in and st.session_state.access_mode != "guest":
     st.markdown("""
     <style>
     .stApp { background:radial-gradient(ellipse at 50% 10%, #123a5a 0%, #081426 58%, #050b16 100%); color:#e6f6ff; }
+    [data-testid="stHeader"] { background:#081426 !important; }
+    [data-testid="stToolbar"] { color:#d8f4ff; }
     .access-heading { text-align:center; padding:4vh 0 1rem; color:#e8f8ff; }
+    .st-key-access_choices button, .st-key-access_choices a {
+      background:#163249 !important; color:#e1f5ff !important;
+      border:1px solid #42647a !important; border-radius:12px;
+    }
+    .st-key-access_choices button p, .st-key-access_choices a p { color:inherit !important; }
+    .st-key-access_choices button:disabled { background:#102338 !important; color:#9db6c8 !important; opacity:1; }
+    .st-key-access_choices button:hover:not(:disabled), .st-key-access_choices a:hover {
+      background:#20445d !important; border-color:#22d3ee !important;
+    }
     </style>
     <div class="access-heading"><h1>🔎 TruthLens AI</h1><p>Choose how to continue</p></div>
     """, unsafe_allow_html=True)
     configured = google_auth_configured()
     _, center, _ = st.columns([1, 2, 1])
     with center:
-        if st.button("Log in with Google", type="primary", use_container_width=True, disabled=not configured):
-            st.login()
-        st.link_button("Create Google account", "https://accounts.google.com/signup", use_container_width=True)
-        if st.button("Continue as guest", use_container_width=True):
-            st.session_state.access_mode = "guest"
-            st.rerun()
+        with st.container(key="access_choices"):
+            if st.button("Log in with Google", type="primary", use_container_width=True, disabled=not configured):
+                st.login()
+            st.link_button("Create Google account", "https://accounts.google.com/signup", use_container_width=True)
+            if st.button("Continue as guest", use_container_width=True):
+                st.session_state.access_mode = "guest"
+                st.rerun()
         if configured:
             st.caption("New users can create a Google account, then return here to log in.")
         else:
