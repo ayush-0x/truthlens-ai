@@ -42,7 +42,7 @@ if not st.session_state.entered_app:
 
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load(ROOT / "fake_news_model.pkl")
+    model = joblib.load(ROOT / "fake_news_model_ifnd.pkl")
     return model
 
 
