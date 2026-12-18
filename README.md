@@ -24,3 +24,14 @@ Keep `fake_news_model_ifnd.pkl` beside `app.py`. The model pipeline includes its
 4. Deploy. Streamlit will install `requirements.txt` and provide a public URL.
 
 The model files are required for predictions. Only publish them if you have the right to distribute them. The app loads trusted pickle files; never replace them with files from an untrusted source.
+
+## Google sign-in and guest access
+
+Guest access works without configuration. Google sign-in requires a Google OAuth web application. New users can create a Google account and return to TruthLens to sign in. TruthLens does not store passwords or analysis history.
+
+1. In Google Cloud Console, configure the OAuth consent screen and create an OAuth client of type **Web application**.
+2. Add the callback URL to **Authorized redirect URIs**. For local use, enter `http://localhost:8501/oauth2callback`. For the public app, enter `https://truthlens-ai-algwdkfr24pzcdqp922jc9.streamlit.app/oauth2callback`.
+3. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` for local use. Fill in the client ID, client secret and a long random cookie secret. For Streamlit Community Cloud, enter the same `[auth]` settings in the app's **Secrets** settings and use the public callback URL for `redirect_uri`.
+4. If the Google consent screen is in testing mode, add your Google account as a test user. Configure the consent screen for public use when ready.
+
+Keep `secrets.toml` private. It is excluded by `.gitignore`. See the [Streamlit authentication guide](https://docs.streamlit.io/develop/concepts/connections/authentication) for details.

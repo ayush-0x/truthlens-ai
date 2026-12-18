@@ -14,6 +14,13 @@ st.set_page_config(page_title="TruthLens AI", page_icon="🔎", layout="centered
 
 if "entered_app" not in st.session_state:
     st.session_state.entered_app = False
+if "access_mode" not in st.session_state:
+    st.session_state.access_mode = None
+
+signed_in = st.user.is_logged_in
+if signed_in:
+    st.session_state.entered_app = True
+    st.session_state.access_mode = "google"
 
 if not st.session_state.entered_app:
     st.markdown("""
@@ -48,6 +55,57 @@ if not st.session_state.entered_app:
             st.rerun()
     st.caption("An experimental news text classifier. Its predictions can be wrong.")
     st.stop()
+
+def google_auth_configured():
+    try:
+        auth = st.secrets.get("auth", {})
+        return all(auth.get(key) for key in (
+            "redirect_uri", "cookie_secret", "client_id", "client_secret", "server_metadata_url"
+        ))
+    except (FileNotFoundError, KeyError):
+        return False
+
+
+if not signed_in and st.session_state.access_mode != "guest":
+    st.markdown("""
+    <style>
+    .stApp { background:radial-gradient(ellipse at 50% 10%, #123a5a 0%, #081426 58%, #050b16 100%); color:#e6f6ff; }
+    .access-heading { text-align:center; padding:4vh 0 1rem; color:#e8f8ff; }
+    </style>
+    <div class="access-heading"><h1>🔎 TruthLens AI</h1><p>Choose how to continue</p></div>
+    """, unsafe_allow_html=True)
+    configured = google_auth_configured()
+    _, center, _ = st.columns([1, 2, 1])
+    with center:
+        if st.button("Log in with Google", type="primary", use_container_width=True, disabled=not configured):
+            st.login()
+        st.link_button("Create Google account", "https://accounts.google.com/signup", use_container_width=True)
+        if st.button("Continue as guest", use_container_width=True):
+            st.session_state.access_mode = "guest"
+            st.rerun()
+        if configured:
+            st.caption("New users can create a Google account, then return here to log in.")
+        else:
+            st.caption("Google login will be available after the app owner configures Google sign-in. Guest access is ready.")
+    st.stop()
+
+
+status, exit_column = st.columns([3, 1])
+with status:
+    if signed_in:
+        st.caption(f"Signed in as {getattr(st.user, 'name', None) or 'Google user'}")
+    else:
+        st.caption("Guest session")
+with exit_column:
+    if signed_in:
+        if st.button("Log out"):
+            st.logout()
+    elif st.button("Exit guest mode"):
+        for key in ("news_text", "news_image", "processed_image_hash"):
+            st.session_state.pop(key, None)
+        st.session_state.access_mode = None
+        st.session_state.entered_app = False
+        st.rerun()
 
 
 @st.cache_resource
