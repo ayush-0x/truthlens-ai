@@ -90,22 +90,23 @@ if not signed_in and st.session_state.access_mode != "guest":
     st.stop()
 
 
-status, exit_column = st.columns([3, 1])
-with status:
-    if signed_in:
-        st.caption(f"Signed in as {getattr(st.user, 'name', None) or 'Google user'}")
-    else:
-        st.caption("Guest session")
-with exit_column:
-    if signed_in:
-        if st.button("Log out"):
-            st.logout()
-    elif st.button("Exit guest mode"):
-        for key in ("news_text", "news_image", "processed_image_hash"):
-            st.session_state.pop(key, None)
-        st.session_state.access_mode = None
-        st.session_state.entered_app = False
-        st.rerun()
+with st.container(key="session_controls"):
+    status, exit_column = st.columns([3, 1])
+    with status:
+        if signed_in:
+            st.caption(f"Signed in as {getattr(st.user, 'name', None) or 'Google user'}")
+        else:
+            st.caption("Guest session")
+    with exit_column:
+        if signed_in:
+            if st.button("Log out"):
+                st.logout()
+        elif st.button("Exit guest mode"):
+            for key in ("news_text", "news_image", "processed_image_hash"):
+                st.session_state.pop(key, None)
+            st.session_state.access_mode = None
+            st.session_state.entered_app = False
+            st.rerun()
 
 
 @st.cache_resource
@@ -160,6 +161,16 @@ p, label, button { font-family: 'DM Sans', sans-serif; color:inherit; }
 .hint { color:#9ab8cb; font-size:.9rem; }
 [data-testid="stTextArea"] textarea { border-radius:14px; background:#0d1c30; color:#e6f6ff; border:1px solid #24445c; }
 [data-testid="stTextArea"] textarea::placeholder { color:#7892a8; }
+[data-testid="stFileUploader"] label { color:#cce7f5 !important; }
+[data-testid="stFileUploaderDropzone"] { background:#102338 !important; border:1px solid #34546a !important; border-radius:14px; }
+[data-testid="stFileUploaderDropzone"] span,
+[data-testid="stFileUploaderDropzone"] small { color:#b8d3e2 !important; }
+[data-testid="stFileUploaderDropzone"] button,
+.st-key-session_controls button { background:#163249 !important; color:#e1f5ff !important; border:1px solid #42647a !important; }
+[data-testid="stFileUploaderDropzone"] button:hover,
+.st-key-session_controls button:hover { background:#20445d !important; border-color:#22d3ee !important; }
+[data-testid="stFileUploaderDropzone"] button p,
+.st-key-session_controls button p { color:inherit !important; }
 div.stButton > button { border-radius:12px; min-height:3.1rem; font-weight:700; }
 div.stButton > button[kind="primary"] { background:linear-gradient(100deg,#06b6d4,#22d3ee); color:#062033; border:0; }
 div.stButton > button { transition:box-shadow .2s ease, transform .2s ease; }
