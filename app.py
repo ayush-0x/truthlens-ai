@@ -17,7 +17,7 @@ if "entered_app" not in st.session_state:
 if "access_mode" not in st.session_state:
     st.session_state.access_mode = None
 
-signed_in = st.user.is_logged_in
+signed_in = bool(getattr(st.user, "is_logged_in", False))
 if signed_in:
     st.session_state.entered_app = True
     st.session_state.access_mode = "google"
