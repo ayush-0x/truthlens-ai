@@ -65,6 +65,16 @@ def looks_like_sports_news(text):
     return bool(sports_terms.search(text))
 
 
+def mentions_news_after_training_period(text):
+    """Avoid REAL/FAKE labels when text names years beyond this model's data."""
+    post_training_year = re.compile(r"\b(?:2018|2019|20[2-9]\d)\b")
+    recent_context = re.compile(
+        r"\b(?:today|yesterday|this morning|this week|this month|latest|breaking)\b",
+        re.IGNORECASE,
+    )
+    return bool(post_training_year.search(text) or recent_context.search(text))
+
+
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
@@ -97,7 +107,7 @@ div.stButton > button[kind="primary"] { background:linear-gradient(100deg,#06b6d
 """, unsafe_allow_html=True)
 
 with st.expander("How this works", expanded=False):
-    st.write("TruthLens learns writing patterns from an older dataset (mostly 2016–2017 US political news). It does not check live sources, know whether an event happened, or establish whether a claim is true. Current news and topics outside that dataset may be misclassified. Treat the result only as a rough text-pattern match.")
+    st.write("TruthLens learns writing patterns from an older dataset (mostly 2016–2017 US political news). Text that names a later year or uses recent-news wording is shown as Not verified. The app does not check live sources or establish whether a claim is true. Topics outside the dataset may still be misclassified. Treat any REAL or FAKE result only as a rough text-pattern match.")
 
 st.subheader("Check a headline or article")
 st.markdown('<p class="hint">Paste text or upload a news image. Review extracted text before analyzing. Text and images are not saved by this app.</p>', unsafe_allow_html=True)
@@ -134,8 +144,15 @@ if analyze:
             scores = {int(class_label): float(score) for class_label, score in zip(model.classes_, probabilities)}
             label = "REAL" if prediction == 1 else "FAKE"
             st.divider()
-            if looks_like_sports_news(news) or confidence < 0.52:
-                reason = "Sports news is outside this model’s reliable coverage." if looks_like_sports_news(news) else f"The model score is below the 52% display threshold ({confidence:.0%})."
+            sports_news = looks_like_sports_news(news)
+            recent_news = mentions_news_after_training_period(news)
+            if sports_news or recent_news or confidence < 0.52:
+                if sports_news:
+                    reason = "Sports news is outside this model’s reliable coverage."
+                elif recent_news:
+                    reason = "This text refers to recent news outside the model’s 2016–2017 training period."
+                else:
+                    reason = f"The model score is below the 52% display threshold ({confidence:.0%})."
                 st.markdown(f"""
                 <div class="result-card" style="border-top:5px solid #22d3ee">
                   <div class="result-eyebrow">TruthLens check</div>
